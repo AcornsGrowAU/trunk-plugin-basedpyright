@@ -1,0 +1,35 @@
+version: 0.1
+tools:
+  definitions:
+    - name: basedpyright
+      runtime: python
+      package: basedpyright
+      shims: [basedpyright]
+      known_good_version: 1.39.1
+lint:
+  definitions:
+    - name: basedpyright
+      files: [python]
+      suggest_if: config_present
+      description: Static type checker for Python (basedpyright fork of pyright)
+      commands:
+        - name: lint
+          output: sarif
+          run: basedpyright --outputjson ${target}
+          success_codes: [0, 1]
+          read_output_from: stdout
+          batch: true
+          cache_results: false
+          parser:
+            runtime: python
+            run: python3 ${plugin}/linters/basedpyright/pyright_to_sarif.py
+      tools: [basedpyright]
+      direct_configs:
+        - pyrightconfig.json
+      affects_cache:
+        - pyproject.toml
+        - setup.cfg
+      known_good_version: 1.39.1
+      version_command:
+        parse_regex: basedpyright ${semver}
+        run: basedpyright --version
